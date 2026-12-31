@@ -1,18 +1,389 @@
+"use client";
+
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+import {
+  ArrowRight,
+  LayoutDashboard,
+  LogOut,
+  Package,
+  Shield,
+  ShoppingBag,
+  Store,
+  UserRound,
+  Wallet,
+} from "lucide-react";
+import { authClient } from "@/lib/auth-client";
+
+type Role = "buyer" | "seller" | "admin";
+
+type AuthMeResponse = {
+  success: boolean;
+  message: string;
+  data?: {
+    id: string;
+    email: string;
+    role: Role;
+    accountStatus: string;
+  };
+};
+
+type NavItem = {
+  label: string;
+  description: string;
+  icon: React.ComponentType<{ className?: string }>;
+};
+
+const navByRole: Record<Role, NavItem[]> = {
+  buyer: [
+    { label: "Overview", description: "Your account summary and next steps.", icon: LayoutDashboard },
+    { label: "My Orders", description: "Track purchases and payment status.", icon: ShoppingBag },
+    { label: "Downloads", description: "Access purchased digital files.", icon: Package },
+    { label: "Profile", description: "Manage your account details.", icon: UserRound },
+  ],
+  seller: [
+    { label: "Overview", description: "Store performance at a glance.", icon: LayoutDashboard },
+    { label: "My Products", description: "Create and manage your listings.", icon: Package },
+    { label: "Orders", description: "See orders for your products.", icon: ShoppingBag },
+    { label: "Earnings", description: "Track revenue and payouts.", icon: Wallet },
+    { label: "Store Profile", description: "Update your seller information.", icon: Store },
+  ],
+  admin: [
+    { label: "Overview", description: "Platform health and key actions.", icon: LayoutDashboard },
+    { label: "Users", description: "Manage buyers, sellers, and roles.", icon: UserRound },
+    { label: "Seller Applications", description: "Review pending seller requests.", icon: Store },
+    { label: "Products", description: "Moderate marketplace listings.", icon: Package },
+    { label: "Reports", description: "Handle orders and platform issues.", icon: Shield },
+  ],
+};
+
+const roleLabel: Record<Role, string> = {
+  buyer: "Buyer",
+  seller: "Seller",
+  admin: "Admin",
+};
 
 export default function DashboardPage() {
-  return (
-    <div className="min-h-screen bg-background px-4 py-10 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-5xl">
-        <Link href="/" className="text-sm font-medium text-primary hover:underline">← Back to home</Link>
-        <div className="mt-6 rounded-[2rem] border border-border bg-card p-8 shadow-sm">
-          <p className="text-sm font-semibold tracking-[0.16em] text-primary uppercase">Dashboard</p>
-          <h1 className="mt-3 font-heading text-4xl font-semibold tracking-tight text-foreground">Dashboard coming next</h1>
-          <p className="mt-4 max-w-2xl text-sm leading-7 text-muted-foreground">
-            This will become the role-based dashboard (Buyer / Seller / Admin) with protected routes and real data.
-          </p>
+  const router = useRouter();
+  const { data: session, isPending } = authClient.useSession();
+  const [backendUser, setBackendUser] = useState<AuthMeResponse["data"] | null>(null);
+  const [status, setStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
+  const [error, setError] = useState("");
+
+  const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadRole() {
+      if (!session) return;
+
+      setStatus("loading");
+      setError("");
+
+      try {
+        const tokenRes = await fetch("/api/auth/token", {
+          method: "GET",
+          credentials: "include",
+          cache: "no-store",
+        });
+
+        if (!tokenRes.ok) {
+          const body = await tokenRes.json().catch(() => null);
+          throw new Error(
+            body?.message || "Could not get auth token. Please log in again."
+          );
+        }
+
+        const tokenBody = (await tokenRes.json()) as { token?: string };
+        const token = tokenBody.token;
+        if (!token) throw new Error("Auth token was missing from the response.");
+
+        const meRes = await fetch(`${apiBase}/auth/me`, {
+          headers: { Authorization: `Bearer ${token}` },
+          cache: "no-store",
+        });
+
+        const meBody = (await meRes.json().catch(() => null)) as AuthMeResponse | null;
+        if (!meRes.ok || !meBody?.success || !meBody.data) {
+          throw new Error(meBody?.message || "Could not verify your account with the server.");
+        }
+
+        if (!cancelled) {
+          setBackendUser(meBody.data);
+          setStatus("ready");
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setStatus("error");
+          setError(err instanceof Error ? err.message : "Something went wrong.");
+        }
+      }
+    }
+
+    if (!isPending && session) {
+      void loadRole();
+    }
+    if (!isPending && !session) {
+      setStatus("idle");
+      setBackendUser(null);
+    }
+
+    return () => {
+      cancelled = true;
+    };
+  }, [apiBase, isPending, session]);
+
+  const role = (backendUser?.role || "buyer") as Role;
+  const items = useMemo(() => navByRole[role], [role]);
+
+  const handleLogout = async () => {
+    await authClient.signOut();
+    router.push("/");
+    router.refresh();
+  };
+
+  if (isPending) {
+    return (
+      <div className="min-h-screen bg-[linear-gradient(180deg,#fbf7f0_0%,#f6f1e8_100%)] px-4 py-10 dark:bg-[linear-gradient(180deg,#1f1d1a_0%,#181714_100%)] sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-6xl rounded-[2rem] border border-border bg-background/90 p-8 text-sm text-muted-foreground shadow-sm">
+          Checking your session...
         </div>
       </div>
+    );
+  }
+
+  if (!session) {
+    return (
+      <div className="min-h-screen bg-[linear-gradient(180deg,#fbf7f0_0%,#f6f1e8_100%)] px-4 py-10 dark:bg-[linear-gradient(180deg,#1f1d1a_0%,#181714_100%)] sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-3xl rounded-[2rem] border border-border bg-background/90 p-8 shadow-sm sm:p-10">
+          <p className="text-sm font-semibold tracking-[0.16em] text-primary uppercase">Dashboard</p>
+          <h1 className="mt-3 font-heading text-4xl font-semibold tracking-tight text-foreground">Please log in</h1>
+          <p className="mt-4 max-w-xl text-sm leading-7 text-muted-foreground">
+            Your dashboard is protected. Log in to access your buyer, seller, or admin workspace.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link
+              href="/login"
+              className="inline-flex h-11 items-center justify-center rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+            >
+              Log in
+              <ArrowRight className="ml-2 size-4" />
+            </Link>
+            <Link
+              href="/register"
+              className="inline-flex h-11 items-center justify-center rounded-full border border-border bg-background px-6 text-sm font-medium text-foreground hover:bg-secondary"
+            >
+              Create account
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-[linear-gradient(180deg,#fbf7f0_0%,#f6f1e8_100%)] px-4 py-8 dark:bg-[linear-gradient(180deg,#1f1d1a_0%,#181714_100%)] sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl">
+        <div className="flex flex-col gap-4 border-b border-border/70 pb-6 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <Link href="/" className="text-sm font-medium text-primary hover:underline">
+              ← Back to home
+            </Link>
+            <p className="mt-4 text-sm font-semibold tracking-[0.16em] text-primary uppercase">Dashboard</p>
+            <h1 className="mt-2 font-heading text-4xl font-semibold tracking-tight text-foreground">
+              {status === "ready" ? `${roleLabel[role]} workspace` : "Your workspace"}
+            </h1>
+            <p className="mt-3 max-w-2xl text-sm leading-7 text-muted-foreground">
+              Signed in as <span className="font-medium text-foreground">{session.user.name}</span>
+              {session.user.email ? <span className="text-muted-foreground"> ({session.user.email})</span> : null}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="inline-flex h-11 items-center justify-center gap-2 self-start rounded-full border border-border bg-background px-5 text-sm font-medium text-foreground hover:bg-secondary"
+          >
+            <LogOut className="size-4" />
+            Logout
+          </button>
+        </div>
+
+        {status === "loading" ? (
+          <div className="mt-8 rounded-[2rem] border border-border bg-background/90 p-8 text-sm text-muted-foreground shadow-sm">
+            Verifying your account and role with the server...
+          </div>
+        ) : null}
+
+        {status === "error" ? (
+          <div className="mt-8 rounded-[2rem] border border-destructive/20 bg-background/90 p-8 shadow-sm">
+            <p className="text-sm font-semibold text-destructive">Could not load dashboard access</p>
+            <p className="mt-2 text-sm leading-7 text-muted-foreground">{error}</p>
+            <p className="mt-4 text-sm text-muted-foreground">
+              Make sure the frontend is logged in and the PixelMart backend is running on{" "}
+              <span className="font-medium text-foreground">{apiBase}</span>.
+            </p>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="mt-6 inline-flex h-10 items-center justify-center rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+            >
+              Try again
+            </button>
+          </div>
+        ) : null}
+
+        {status === "ready" && backendUser ? (
+          <div className="mt-8 grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
+            <aside className="rounded-[2rem] border border-border bg-background/90 p-5 shadow-sm">
+              <div className="rounded-2xl bg-secondary/60 p-4">
+                <p className="text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase">Role</p>
+                <p className="mt-2 font-heading text-2xl font-semibold text-foreground">{roleLabel[role]}</p>
+                <p className="mt-2 text-xs leading-6 text-muted-foreground">
+                  Access is verified by the backend using your JWT.
+                </p>
+              </div>
+
+              <nav className="mt-5 space-y-2" aria-label="Dashboard sections">
+                {items.map((item, index) => {
+                  const Icon = item.icon;
+                  return (
+                    <div
+                      key={item.label}
+                      className={`flex items-start gap-3 rounded-2xl px-3 py-3 ${
+                        index === 0
+                          ? "bg-primary/8 text-foreground ring-1 ring-primary/15"
+                          : "text-muted-foreground"
+                      }`}
+                    >
+                      <Icon className={`mt-0.5 size-4 ${index === 0 ? "text-primary" : ""}`} />
+                      <div>
+                        <p className={`text-sm font-medium ${index === 0 ? "text-foreground" : ""}`}>
+                          {item.label}
+                        </p>
+                        <p className="mt-1 text-xs leading-5 text-muted-foreground">{item.description}</p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </nav>
+            </aside>
+
+            <section className="space-y-6">
+              <div className="rounded-[2rem] border border-border bg-background/90 p-6 shadow-sm sm:p-8">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                  <div>
+                    <p className="text-sm font-semibold text-foreground">Account verified</p>
+                    <p className="mt-2 max-w-2xl text-sm leading-7 text-muted-foreground">
+                      This dashboard is connected to your Better Auth session and verified by the PixelMart backend
+                      (<code className="rounded bg-secondary px-1.5 py-0.5 text-xs text-foreground">/api/v1/auth/me</code>).
+                      Role-based features will appear here as we build the next slices.
+                    </p>
+                  </div>
+                  <div className="rounded-2xl border border-border bg-card px-4 py-3 text-sm">
+                    <p className="text-muted-foreground">Status</p>
+                    <p className="mt-1 font-medium capitalize text-foreground">{backendUser.accountStatus}</p>
+                  </div>
+                </div>
+
+                <div className="mt-6 grid gap-4 sm:grid-cols-3">
+                  <div className="rounded-2xl bg-secondary/50 p-4">
+                    <p className="text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase">Name</p>
+                    <p className="mt-2 text-sm font-medium text-foreground">{session.user.name || "—"}</p>
+                  </div>
+                  <div className="rounded-2xl bg-secondary/50 p-4">
+                    <p className="text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase">Email</p>
+                    <p className="mt-2 break-all text-sm font-medium text-foreground">{backendUser.email}</p>
+                  </div>
+                  <div className="rounded-2xl bg-secondary/50 p-4">
+                    <p className="text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase">Role</p>
+                    <p className="mt-2 text-sm font-medium text-foreground">{roleLabel[role]}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="rounded-[2rem] border border-border bg-background/90 p-6 shadow-sm sm:p-8">
+                <p className="text-sm font-semibold text-foreground">Next available actions</p>
+                <p className="mt-2 text-sm leading-7 text-muted-foreground">
+                  These are placeholders for the next feature slices. No fake business data is shown.
+                </p>
+                <div className="mt-5 grid gap-4 md:grid-cols-2">
+                  {role === "buyer" ? (
+                    <>
+                      <ActionCard
+                        title="Become a seller"
+                        description="Apply for a seller account. Admin approval will be required before seller access is enabled."
+                        href="/become-seller"
+                      />
+                      <ActionCard
+                        title="Explore products"
+                        description="Browse the marketplace. Product listing and checkout will be connected in upcoming slices."
+                        href="/explore"
+                      />
+                    </>
+                  ) : null}
+
+                  {role === "seller" ? (
+                    <>
+                      <ActionCard
+                        title="Add a product"
+                        description="Product creation will be connected to the backend with seller/admin protection."
+                        href="/dashboard"
+                      />
+                      <ActionCard
+                        title="View store profile"
+                        description="Seller profile and store details will be editable in a later slice."
+                        href="/dashboard"
+                      />
+                    </>
+                  ) : null}
+
+                  {role === "admin" ? (
+                    <>
+                      <ActionCard
+                        title="Review seller applications"
+                        description="Admin approval flow will be added next so buyers can become sellers safely."
+                        href="/dashboard"
+                      />
+                      <ActionCard
+                        title="Manage categories"
+                        description="Category management UI will connect to the existing protected backend endpoint."
+                        href="/dashboard"
+                      />
+                    </>
+                  ) : null}
+                </div>
+              </div>
+            </section>
+          </div>
+        ) : null}
+      </div>
     </div>
+  );
+}
+
+function ActionCard({
+  title,
+  description,
+  href,
+}: {
+  title: string;
+  description: string;
+  href: string;
+}) {
+  return (
+    <Link
+      href={href}
+      className="group rounded-2xl border border-border bg-card p-5 transition-colors hover:border-primary/25 hover:bg-secondary/30"
+    >
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <p className="text-sm font-semibold text-foreground">{title}</p>
+          <p className="mt-2 text-sm leading-7 text-muted-foreground">{description}</p>
+        </div>
+        <ArrowRight className="mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
+      </div>
+    </Link>
   );
 }

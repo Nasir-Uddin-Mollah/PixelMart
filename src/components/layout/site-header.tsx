@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Menu, X, ArrowRight } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { Menu, X, ArrowRight, LogOut } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { authClient } from "@/lib/auth-client";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -17,7 +18,16 @@ const navLinks = [
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
+  const { data: session, isPending } = authClient.useSession();
+
+  const handleLogout = async () => {
+    await authClient.signOut();
+    setOpen(false);
+    router.push("/");
+    router.refresh();
+  };
 
   const isActive = (href: string) => {
     if (href === "/") return pathname === "/";
@@ -60,20 +70,40 @@ export function SiteHeader() {
 
         <div className="hidden items-center gap-3 md:flex">
           <ThemeToggle />
-          <Link
-            href="/login"
-            className="px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground"
-          >
-            Log in
-          </Link>
-          <Button
-            nativeButton={false}
-            render={<Link href="/register" />}
-            className="rounded-full px-5"
-          >
-            Create account
-            <ArrowRight data-icon="inline-end" />
-          </Button>
+          {isPending ? (
+            <div className="h-9 w-24 animate-pulse rounded-full bg-secondary" />
+          ) : session ? (
+            <>
+              <span className="hidden max-w-[160px] truncate text-sm text-muted-foreground lg:block">
+                {session.user.name}
+              </span>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-secondary"
+              >
+                <LogOut className="size-4" />
+                Logout
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground"
+              >
+                Log in
+              </Link>
+              <Button
+                nativeButton={false}
+                render={<Link href="/register" />}
+                className="rounded-full px-5"
+              >
+                Create account
+                <ArrowRight data-icon="inline-end" />
+              </Button>
+            </>
+          )}
         </div>
 
         <div className="flex items-center gap-2 md:hidden">
@@ -109,20 +139,33 @@ export function SiteHeader() {
               </Link>
             ))}
             <div className="mt-3 grid grid-cols-2 gap-3 border-t border-border pt-4">
-              <Link
-                href="/login"
-                onClick={() => setOpen(false)}
-                className="inline-flex h-10 items-center justify-center rounded-full border border-border px-4 text-sm font-medium text-foreground"
-              >
-                Log in
-              </Link>
-              <Link
-                href="/register"
-                onClick={() => setOpen(false)}
-                className="inline-flex h-10 items-center justify-center rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground"
-              >
-                Create account
-              </Link>
+              {session ? (
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="col-span-2 inline-flex h-10 items-center justify-center gap-2 rounded-full border border-border px-4 text-sm font-medium text-foreground"
+                >
+                  <LogOut className="size-4" />
+                  Logout
+                </button>
+              ) : (
+                <>
+                  <Link
+                    href="/login"
+                    onClick={() => setOpen(false)}
+                    className="inline-flex h-10 items-center justify-center rounded-full border border-border px-4 text-sm font-medium text-foreground"
+                  >
+                    Log in
+                  </Link>
+                  <Link
+                    href="/register"
+                    onClick={() => setOpen(false)}
+                    className="inline-flex h-10 items-center justify-center rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground"
+                  >
+                    Create account
+                  </Link>
+                </>
+              )}
             </div>
           </nav>
         </div>

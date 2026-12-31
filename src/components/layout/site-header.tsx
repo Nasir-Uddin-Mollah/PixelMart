@@ -74,9 +74,28 @@ export function SiteHeader() {
             <div className="h-9 w-24 animate-pulse rounded-full bg-secondary" />
           ) : session ? (
             <>
-              <span className="hidden max-w-[160px] truncate text-sm text-muted-foreground lg:block">
-                {session.user.name}
-              </span>
+              <Link
+                href="/dashboard"
+                className="flex items-center gap-2.5 rounded-full border border-border/70 bg-card py-1 pr-3 pl-1 transition-colors hover:bg-secondary"
+              >
+                <span className="relative flex size-7 items-center justify-center overflow-hidden rounded-full bg-secondary text-xs font-semibold text-primary">
+                  {session.user.name?.charAt(0)?.toUpperCase() || "U"}
+                  {session.user.image ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={session.user.image}
+                      alt={session.user.name || "Profile"}
+                      onError={(e) => {
+                        e.currentTarget.style.display = "none";
+                      }}
+                      className="absolute inset-0 h-full w-full object-cover"
+                    />
+                  ) : null}
+                </span>
+                <span className="hidden max-w-[140px] truncate text-sm font-medium text-foreground lg:block">
+                  {session.user.name}
+                </span>
+              </Link>
               <button
                 type="button"
                 onClick={handleLogout}
@@ -140,14 +159,36 @@ export function SiteHeader() {
             ))}
             <div className="mt-3 grid grid-cols-2 gap-3 border-t border-border pt-4">
               {session ? (
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="col-span-2 inline-flex h-10 items-center justify-center gap-2 rounded-full border border-border px-4 text-sm font-medium text-foreground"
-                >
-                  <LogOut className="size-4" />
-                  Logout
-                </button>
+                <>
+                  <div className="col-span-2 flex items-center gap-3 rounded-2xl bg-secondary/60 px-3 py-2.5">
+                    <span className="relative flex size-9 items-center justify-center overflow-hidden rounded-full bg-background text-xs font-semibold text-primary">
+                      {session.user.name?.charAt(0)?.toUpperCase() || "U"}
+                      {session.user.image ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={session.user.image}
+                          alt={session.user.name || "Profile"}
+                          onError={(e) => {
+                            e.currentTarget.style.display = "none";
+                          }}
+                          className="absolute inset-0 h-full w-full object-cover"
+                        />
+                      ) : null}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-foreground">{session.user.name}</p>
+                      <p className="truncate text-xs text-muted-foreground">{session.user.email}</p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="col-span-2 inline-flex h-10 items-center justify-center gap-2 rounded-full border border-border px-4 text-sm font-medium text-foreground"
+                  >
+                    <LogOut className="size-4" />
+                    Logout
+                  </button>
+                </>
               ) : (
                 <>
                   <Link

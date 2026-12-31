@@ -2,17 +2,62 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Upload, X } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
+import { uploadImageToImgBB, validateImageFile } from "@/lib/upload-image";
 
 export default function RegisterPage() {
   const router = useRouter();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [image, setImage] = useState("");
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState("");
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [step, setStep] = useState<"idle" | "uploading" | "creating">("idle");
+
+  useEffect(() => {
+    if (!photoFile) {
+      setPhotoPreview("");
+      return;
+    }
+
+    const objectUrl = URL.createObjectURL(photoFile);
+    setPhotoPreview(objectUrl);
+
+    return () => {
+      URL.revokeObjectURL(objectUrl);
+    };
+  }, [photoFile]);
+
+  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setError("");
+    const file = e.target.files?.[0] || null;
+
+    if (!file) {
+      setPhotoFile(null);
+      return;
+    }
+
+    const validationError = validateImageFile(file);
+    if (validationError) {
+      setError(validationError);
+      e.target.value = "";
+      return;
+    }
+
+    setPhotoFile(file);
+  };
+
+  const handleRemovePhoto = () => {
+    setPhotoFile(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -25,18 +70,34 @@ export default function RegisterPage() {
 
     setLoading(true);
 
-    const { error } = await authClient.signUp.email({
-      name,
-      email,
-      password,
-      image: image || undefined,
-      callbackURL: "/login",
-    });
+    let imageUrl: string | undefined;
 
-    setLoading(false);
+    try {
+      if (photoFile) {
+        setStep("uploading");
+        imageUrl = await uploadImageToImgBB(photoFile);
+      }
 
-    if (error) {
-      setError(error.message || "Could not create account. Please try again.");
+      setStep("creating");
+
+      const { error } = await authClient.signUp.email({
+        name,
+        email,
+        password,
+        image: imageUrl,
+        callbackURL: "/login",
+      });
+
+      if (error) {
+        setError(error.message || "Could not create account. Please try again.");
+        setLoading(false);
+        setStep("idle");
+        return;
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Image upload failed. Please try again.");
+      setLoading(false);
+      setStep("idle");
       return;
     }
 
@@ -76,14 +137,71 @@ export default function RegisterPage() {
             />
           </div>
           <div>
-            <label className="mb-2 block text-sm font-medium text-foreground">Profile photo URL</label>
+            <label className="mb-2 block text-sm font-medium text-foreground">
+              Profile photo <span className="font-normal text-muted-foreground">(optional)</span>
+            </label>
+
             <input
-              type="url"
-              value={image}
-              onChange={(e) => setImage(e.target.value)}
-              placeholder="https://..."
-              className="h-11 w-full rounded-2xl border border-input bg-background px-4 text-sm outline-none focus:border-primary/50 focus:ring-3 focus:ring-primary/10"
+              ref={fileInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              onChange={handlePhotoChange}
+              className="hidden"
             />
+
+            <div className="flex items-center gap-4 rounded-2xl border border-input bg-background p-4">
+              <div className="relative flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary text-sm font-semibold text-muted-foreground">
+                {photoPreview ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={photoPreview} alt="Profile preview" className="h-full w-full object-cover" />
+                ) : (
+                  (name.trim().charAt(0) || "P").toUpperCase()
+                )}
+              </div>
+
+              <div className="min-w-0 flex-1">
+                {photoFile ? (
+                  <>
+                    <p className="truncate text-sm font-medium text-foreground">{photoFile.name}</p>
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      {(photoFile.size / (1024 * 1024)).toFixed(2)} MB · Will be uploaded to ImgBB on signup
+                    </p>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        disabled={loading}
+                        onClick={() => fileInputRef.current?.click()}
+                        className="rounded-full border border-border px-3 py-1 text-xs font-medium text-foreground hover:bg-secondary"
+                      >
+                        Change photo
+                      </button>
+                      <button
+                        type="button"
+                        disabled={loading}
+                        onClick={handleRemovePhoto}
+                        className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium text-destructive hover:bg-destructive/5"
+                      >
+                        <X className="size-3" />
+                        Remove
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      disabled={loading}
+                      onClick={() => fileInputRef.current?.click()}
+                      className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-xs font-semibold text-foreground hover:bg-secondary"
+                    >
+                      <Upload className="size-3.5" />
+                      Choose photo from device
+                    </button>
+                    <p className="mt-2 text-xs text-muted-foreground">JPG, PNG, WEBP, or GIF · Max 10 MB</p>
+                  </>
+                )}
+              </div>
+            </div>
           </div>
           <div>
             <label className="mb-2 block text-sm font-medium text-foreground">Password</label>
@@ -108,7 +226,11 @@ export default function RegisterPage() {
             disabled={loading}
             className="inline-flex h-11 w-full items-center justify-center rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
           >
-            {loading ? "Creating account..." : "Create account"}
+            {step === "uploading"
+              ? "Uploading photo to ImgBB..."
+              : loading || step === "creating"
+                ? "Creating account..."
+                : "Create account"}
           </button>
           <button
             type="button"

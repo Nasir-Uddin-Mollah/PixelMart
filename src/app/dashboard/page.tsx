@@ -34,6 +34,7 @@ type NavItem = {
   label: string;
   description: string;
   icon: React.ComponentType<{ className?: string }>;
+  href?: string;
 };
 
 const navByRole: Record<Role, NavItem[]> = {
@@ -45,7 +46,7 @@ const navByRole: Record<Role, NavItem[]> = {
   ],
   seller: [
     { label: "Overview", description: "Store performance at a glance.", icon: LayoutDashboard },
-    { label: "My Products", description: "Create and manage your listings.", icon: Package },
+    { label: "My Products", description: "Create and manage your listings.", icon: Package, href: "/dashboard/products" },
     { label: "Orders", description: "See orders for your products.", icon: ShoppingBag },
     { label: "Earnings", description: "Track revenue and payouts.", icon: Wallet },
     { label: "Store Profile", description: "Update your seller information.", icon: Store },
@@ -53,8 +54,8 @@ const navByRole: Record<Role, NavItem[]> = {
   admin: [
     { label: "Overview", description: "Platform health and key actions.", icon: LayoutDashboard },
     { label: "Users", description: "Manage buyers, sellers, and roles.", icon: UserRound },
-    { label: "Seller Applications", description: "Review pending seller requests.", icon: Store },
-    { label: "Products", description: "Moderate marketplace listings.", icon: Package },
+    { label: "Seller Applications", description: "Review pending seller requests.", icon: Store, href: "/dashboard/seller-applications" },
+    { label: "Products", description: "Moderate marketplace listings.", icon: Package, href: "/dashboard/products" },
     { label: "Reports", description: "Handle orders and platform issues.", icon: Shield },
   ],
 };
@@ -249,15 +250,13 @@ export default function DashboardPage() {
               <nav className="mt-5 space-y-2" aria-label="Dashboard sections">
                 {items.map((item, index) => {
                   const Icon = item.icon;
-                  return (
-                    <div
-                      key={item.label}
-                      className={`flex items-start gap-3 rounded-2xl px-3 py-3 ${
-                        index === 0
-                          ? "bg-primary/8 text-foreground ring-1 ring-primary/15"
-                          : "text-muted-foreground"
-                      }`}
-                    >
+                  const itemClass = `flex items-start gap-3 rounded-2xl px-3 py-3 ${
+                    index === 0
+                      ? "bg-primary/8 text-foreground ring-1 ring-primary/15"
+                      : "text-muted-foreground"
+                  } ${item.href ? "transition-colors hover:bg-secondary/60 hover:text-foreground" : ""}`;
+                  const content = (
+                    <>
                       <Icon className={`mt-0.5 size-4 ${index === 0 ? "text-primary" : ""}`} />
                       <div>
                         <p className={`text-sm font-medium ${index === 0 ? "text-foreground" : ""}`}>
@@ -265,6 +264,16 @@ export default function DashboardPage() {
                         </p>
                         <p className="mt-1 text-xs leading-5 text-muted-foreground">{item.description}</p>
                       </div>
+                    </>
+                  );
+
+                  return item.href ? (
+                    <Link key={item.label} href={item.href} className={itemClass}>
+                      {content}
+                    </Link>
+                  ) : (
+                    <div key={item.label} className={itemClass}>
+                      {content}
                     </div>
                   );
                 })}
@@ -329,13 +338,13 @@ export default function DashboardPage() {
                     <>
                       <ActionCard
                         title="Add a product"
-                        description="Product creation will be connected to the backend with seller/admin protection."
-                        href="/dashboard"
+                        description="Create, edit, and manage your product listings for the marketplace."
+                        href="/dashboard/products"
                       />
                       <ActionCard
-                        title="View store profile"
-                        description="Seller profile and store details will be editable in a later slice."
-                        href="/dashboard"
+                        title="Browse live marketplace"
+                        description="See how buyers discover products on the public Explore page."
+                        href="/explore"
                       />
                     </>
                   ) : null}
@@ -348,9 +357,9 @@ export default function DashboardPage() {
                         href="/dashboard/seller-applications"
                       />
                       <ActionCard
-                        title="Manage categories"
-                        description="Category management UI will connect to the existing protected backend endpoint."
-                        href="/dashboard"
+                        title="Manage products"
+                        description="View all marketplace products, toggle visibility, or remove listings."
+                        href="/dashboard/products"
                       />
                     </>
                   ) : null}

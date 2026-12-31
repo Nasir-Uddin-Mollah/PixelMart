@@ -9,16 +9,24 @@ import {
   Lock,
   Package,
   ShoppingBag,
+  ShoppingCart,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { API_BASE } from "@/lib/api";
+import { authClient } from "@/lib/auth-client";
+import { addToCart, redirectToCheckout } from "@/lib/orders";
 import { formatPrice, getEffectivePrice, type Product } from "@/lib/products";
 
 export function ProductDetailsView({ id }: { id: string }) {
+  const router = useRouter();
+  const { data: session } = authClient.useSession();
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [activeImage, setActiveImage] = useState(0);
-  const [showCheckoutNotice, setShowCheckoutNotice] = useState(false);
+  const [actionLoading, setActionLoading] = useState<"buy" | "cart" | null>(null);
+  const [actionError, setActionError] = useState("");
+  const [cartAdded, setCartAdded] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
 
   useEffect(() => {
@@ -229,18 +237,83 @@ export function ProductDetailsView({ id }: { id: string }) {
                 ) : null}
               </div>
 
-              <button
-                type="button"
-                onClick={() => setShowCheckoutNotice(true)}
-                className="mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
-              >
-                <ShoppingBag className="size-4" />
-                Buy now
-              </button>
+              <div className="mt-6 space-y-3">
+                <button
+                  type="button"
+                  disabled={actionLoading !== null}
+                  onClick={async () => {
+                    if (!session) {
+                      router.push("/login");
+                      return;
+                    }
+                    setActionError("");
+                    setCartAdded(false);
+                    setActionLoading("buy");
+                    try {
+                      await redirectToCheckout({
+                        type: "product",
+                        productIds: [product._id],
+                      });
+                    } catch (err) {
+                      setActionError(
+                        err instanceof Error
+                          ? err.message
+                          : "Could not start checkout."
+                      );
+                      setActionLoading(null);
+                    }
+                  }}
+                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
+                >
+                  <ShoppingBag className="size-4" />
+                  {actionLoading === "buy"
+                    ? "Redirecting to Stripe..."
+                    : "Buy now with Stripe"}
+                </button>
 
-              {showCheckoutNotice ? (
+                <button
+                  type="button"
+                  disabled={actionLoading !== null}
+                  onClick={async () => {
+                    if (!session) {
+                      router.push("/login");
+                      return;
+                    }
+                    setActionError("");
+                    setCartAdded(false);
+                    setActionLoading("cart");
+                    try {
+                      await addToCart(product._id);
+                      setCartAdded(true);
+                    } catch (err) {
+                      setActionError(
+                        err instanceof Error
+                          ? err.message
+                          : "Could not add to cart."
+                      );
+                    } finally {
+                      setActionLoading(null);
+                    }
+                  }}
+                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-border bg-background px-6 text-sm font-semibold text-foreground hover:bg-secondary disabled:opacity-60"
+                >
+                  <ShoppingCart className="size-4" />
+                  {actionLoading === "cart" ? "Adding to cart..." : "Add to cart"}
+                </button>
+              </div>
+
+              {actionError ? (
+                <p className="mt-4 rounded-2xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-xs leading-6 text-destructive">
+                  {actionError}
+                </p>
+              ) : null}
+
+              {cartAdded ? (
                 <p className="mt-4 rounded-2xl border border-primary/20 bg-primary/5 px-4 py-3 text-xs leading-6 text-foreground">
-                  You found it early — secure checkout and digital delivery will be connected in the <strong>Order &amp; Payment</strong> slice.
+                  Added to your cart.{" "}
+                  <Link href="/cart" className="font-semibold text-primary hover:underline">
+                    Go to cart &amp; checkout →
+                  </Link>
                 </p>
               ) : null}
             </div>
@@ -248,11 +321,11 @@ export function ProductDetailsView({ id }: { id: string }) {
             <ul className="mt-6 space-y-3 border-t border-border/70 pt-6 text-sm text-muted-foreground">
               <li className="flex items-center gap-2.5">
                 <Download className="size-4 text-primary" />
-                Digital product — instant access after checkout
+                Digital download unlocked right after Stripe payment
               </li>
               <li className="flex items-center gap-2.5">
                 <Lock className="size-4 text-primary" />
-                Secure payment with protected file delivery
+                Secure Stripe checkout — files protected for buyers only
               </li>
               <li className="flex items-center gap-2.5">
                 <BadgeCheck className="size-4 text-primary" />

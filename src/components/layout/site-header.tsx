@@ -2,12 +2,14 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Menu, X, ArrowRight, LogOut } from "lucide-react";
-import { useState } from "react";
+import { Menu, X, ArrowRight, LogOut, ShoppingCart } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { authClient } from "@/lib/auth-client";
+import { apiRequest } from "@/lib/api";
+import { CART_UPDATED_EVENT, type CartResponse } from "@/lib/orders";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -21,6 +23,39 @@ export function SiteHeader() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const { data: session, isPending } = authClient.useSession();
+  const [cartCount, setCartCount] = useState(0);
+
+  const refreshCartCount = useCallback(async () => {
+    if (!session) {
+      setCartCount(0);
+      return;
+    }
+    try {
+      const res = await apiRequest<CartResponse>("/cart");
+      if (res.ok && res.data) {
+        setCartCount(res.data.totalItems);
+      }
+    } catch {
+      // Cart badge is non-critical; ignore silent fetch failures
+    }
+  }, [session]);
+
+  useEffect(() => {
+    void refreshCartCount();
+
+    const handler = () => {
+      void refreshCartCount();
+    };
+    window.addEventListener(CART_UPDATED_EVENT, handler);
+    return () => window.removeEventListener(CART_UPDATED_EVENT, handler);
+  }, [refreshCartCount]);
+
+  const cartBadge =
+    cartCount > 0 ? (
+      <span className="absolute -right-1.5 -top-1.5 flex min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+        {cartCount > 99 ? "99+" : cartCount}
+      </span>
+    ) : null;
 
   const handleLogout = async () => {
     await authClient.signOut();
@@ -69,6 +104,17 @@ export function SiteHeader() {
         </nav>
 
         <div className="hidden items-center gap-3 md:flex">
+          {session ? (
+            <Link
+              href="/cart"
+              aria-label="Shopping cart"
+              title="Shopping cart"
+              className="relative inline-flex size-10 items-center justify-center rounded-full border border-border bg-background text-foreground transition-colors hover:bg-secondary"
+            >
+              <ShoppingCart className="size-4" />
+              {cartBadge}
+            </Link>
+          ) : null}
           <ThemeToggle />
           {isPending ? (
             <div className="h-9 w-24 animate-pulse rounded-full bg-secondary" />
@@ -126,6 +172,16 @@ export function SiteHeader() {
         </div>
 
         <div className="flex items-center gap-2 md:hidden">
+          {session ? (
+            <Link
+              href="/cart"
+              aria-label="Shopping cart"
+              className="relative inline-flex size-10 items-center justify-center rounded-xl border border-border bg-card text-foreground"
+            >
+              <ShoppingCart className="size-4" />
+              {cartBadge}
+            </Link>
+          ) : null}
           <ThemeToggle />
           <button
             type="button"

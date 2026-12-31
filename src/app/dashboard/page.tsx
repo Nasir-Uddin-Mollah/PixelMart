@@ -8,10 +8,8 @@ import {
   LayoutDashboard,
   LogOut,
   Package,
-  Shield,
   ShoppingBag,
   Store,
-  UserRound,
   Wallet,
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
@@ -39,24 +37,22 @@ type NavItem = {
 
 const navByRole: Record<Role, NavItem[]> = {
   buyer: [
-    { label: "Overview", description: "Your account summary and next steps.", icon: LayoutDashboard },
-    { label: "My Orders", description: "Track purchases and payment status.", icon: ShoppingBag },
-    { label: "Downloads", description: "Access purchased digital files.", icon: Package },
-    { label: "Profile", description: "Manage your account details.", icon: UserRound },
+    { label: "Overview", description: "Your account summary and next steps.", icon: LayoutDashboard, href: "/dashboard" },
+    { label: "My Orders", description: "Track purchases and payment status.", icon: ShoppingBag, href: "/dashboard/orders" },
+    { label: "Downloads", description: "Access purchased digital files.", icon: Package, href: "/dashboard/downloads" },
+    { label: "My Cart", description: "Review items and pay with Stripe.", icon: ShoppingBag, href: "/cart" },
   ],
   seller: [
-    { label: "Overview", description: "Store performance at a glance.", icon: LayoutDashboard },
+    { label: "Overview", description: "Store performance at a glance.", icon: LayoutDashboard, href: "/dashboard" },
     { label: "My Products", description: "Create and manage your listings.", icon: Package, href: "/dashboard/products" },
-    { label: "Orders", description: "See orders for your products.", icon: ShoppingBag },
-    { label: "Earnings", description: "Track revenue and payouts.", icon: Wallet },
-    { label: "Store Profile", description: "Update your seller information.", icon: Store },
+    { label: "Orders", description: "See orders for your products.", icon: ShoppingBag, href: "/dashboard/sales" },
+    { label: "Earnings", description: "Track revenue and paid orders.", icon: Wallet, href: "/dashboard/earnings" },
   ],
   admin: [
-    { label: "Overview", description: "Platform health and key actions.", icon: LayoutDashboard },
-    { label: "Users", description: "Manage buyers, sellers, and roles.", icon: UserRound },
+    { label: "Overview", description: "Platform health and key actions.", icon: LayoutDashboard, href: "/dashboard" },
     { label: "Seller Applications", description: "Review pending seller requests.", icon: Store, href: "/dashboard/seller-applications" },
     { label: "Products", description: "Moderate marketplace listings.", icon: Package, href: "/dashboard/products" },
-    { label: "Reports", description: "Handle orders and platform issues.", icon: Shield },
+    { label: "Orders & Revenue", description: "Track platform orders and revenue.", icon: Wallet, href: "/dashboard/admin-orders" },
   ],
 };
 
@@ -314,22 +310,32 @@ export default function DashboardPage() {
               </div>
 
               <div className="rounded-[2rem] border border-border bg-background/90 p-6 shadow-sm sm:p-8">
-                <p className="text-sm font-semibold text-foreground">Next available actions</p>
+                <p className="text-sm font-semibold text-foreground">Quick actions</p>
                 <p className="mt-2 text-sm leading-7 text-muted-foreground">
-                  These are placeholders for the next feature slices. No fake business data is shown.
+                  Jump straight into your orders, downloads, store management, and payments.
                 </p>
                 <div className="mt-5 grid gap-4 md:grid-cols-2">
                   {role === "buyer" ? (
                     <>
                       <ActionCard
-                        title="Become a seller"
-                        description="Apply for a seller account. Admin approval will be required before seller access is enabled."
-                        href="/become-seller"
+                        title="My Orders"
+                        description="View purchases, complete pending Stripe payments, and download paid files."
+                        href="/dashboard/orders"
+                      />
+                      <ActionCard
+                        title="My Downloads"
+                        description="Open your library of purchased digital products."
+                        href="/dashboard/downloads"
                       />
                       <ActionCard
                         title="Explore products"
-                        description="Browse the marketplace. Product listing and checkout will be connected in upcoming slices."
+                        description="Browse digital products and buy with Stripe Checkout."
                         href="/explore"
+                      />
+                      <ActionCard
+                        title="Become a seller"
+                        description="Apply for a seller account. Admin approval is required."
+                        href="/become-seller"
                       />
                     </>
                   ) : null}
@@ -337,9 +343,19 @@ export default function DashboardPage() {
                   {role === "seller" ? (
                     <>
                       <ActionCard
-                        title="Add a product"
+                        title="Manage products"
                         description="Create, edit, and manage your product listings for the marketplace."
                         href="/dashboard/products"
+                      />
+                      <ActionCard
+                        title="Store orders"
+                        description="See orders placed for your products and their payment status."
+                        href="/dashboard/sales"
+                      />
+                      <ActionCard
+                        title="Earnings"
+                        description="Track your paid revenue, items sold, and payment breakdown."
+                        href="/dashboard/earnings"
                       />
                       <ActionCard
                         title="Browse live marketplace"
@@ -351,6 +367,11 @@ export default function DashboardPage() {
 
                   {role === "admin" ? (
                     <>
+                      <ActionCard
+                        title="Orders & revenue"
+                        description="View all platform orders, payment statuses, and Stripe-verified revenue."
+                        href="/dashboard/admin-orders"
+                      />
                       <ActionCard
                         title="Review seller applications"
                         description="Approve or reject pending buyer applications to become sellers."

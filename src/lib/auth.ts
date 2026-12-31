@@ -8,18 +8,48 @@ import { getDb, getMongoClient } from "./db";
 const db = await getDb();
 const client = await getMongoClient();
 
+const googleClientId = process.env.GOOGLE_CLIENT_ID?.trim();
+const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
+
+const extraTrustedOrigins = (process.env.BETTER_AUTH_TRUSTED_ORIGINS || "")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
 export const auth = betterAuth({
   appName: "PixelMart",
   baseURL: process.env.BETTER_AUTH_URL || "http://localhost:3000",
   secret: process.env.BETTER_AUTH_SECRET,
-  trustedOrigins: ["http://localhost:3000", "http://localhost:5000"],
+  trustedOrigins: Array.from(
+    new Set([
+      "http://localhost:3000",
+      "http://localhost:5000",
+      ...extraTrustedOrigins,
+    ])
+  ),
   database: mongodbAdapter(db, {
     client,
   }),
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 6,
-    autoSignIn: false,
+    autoSignIn: true,
+  },
+  socialProviders: {
+    ...(googleClientId && googleClientSecret
+      ? {
+          google: {
+            clientId: googleClientId,
+            clientSecret: googleClientSecret,
+          },
+        }
+      : {}),
+  },
+  account: {
+    accountLinking: {
+      enabled: true,
+      trustedProviders: ["google"],
+    },
   },
   user: {
     additionalFields: {

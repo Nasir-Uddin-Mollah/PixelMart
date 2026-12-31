@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { Upload, X } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { uploadImageToImgBB, validateImageFile } from "@/lib/upload-image";
+import { GoogleSignInButton } from "@/components/auth/google-sign-in-button";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -85,7 +86,6 @@ export default function RegisterPage() {
         email,
         password,
         image: imageUrl,
-        callbackURL: "/login",
       });
 
       if (error) {
@@ -101,7 +101,8 @@ export default function RegisterPage() {
       return;
     }
 
-    router.push("/login?registered=1");
+    router.push("/dashboard");
+    router.refresh();
   };
 
   return (
@@ -232,13 +233,7 @@ export default function RegisterPage() {
                 ? "Creating account..."
                 : "Create account"}
           </button>
-          <button
-            type="button"
-            onClick={() => authClient.signIn.social({ provider: "google", callbackURL: "/dashboard" })}
-            className="inline-flex h-11 w-full items-center justify-center rounded-full border border-border bg-background px-6 text-sm font-medium text-foreground hover:bg-secondary"
-          >
-            Continue with Google
-          </button>
+          <GoogleSignInButton onError={setError} />
         </form>
 
         <p className="mt-6 text-sm text-muted-foreground">

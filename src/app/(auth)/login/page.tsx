@@ -4,15 +4,39 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { authClient } from "@/lib/auth-client";
+import { GoogleSignInButton } from "@/components/auth/google-sign-in-button";
+
+function formatOAuthError(code: string | null): string {
+  if (!code) return "";
+  if (code === "access_denied") {
+    return "Google sign-in was cancelled. You can try again or log in with your email and password.";
+  }
+  if (code === "account_already_linked_to_different_user") {
+    return "This email is linked to a different sign-in method. Please log in with your email and password.";
+  }
+  if (code.includes("provider") || code.includes("configuration")) {
+    return "Google login is not configured correctly on the server yet. Please check GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET.";
+  }
+  return `Google sign-in could not be completed (${code}). Please try again or use your email and password.`;
+}
 
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const registered = searchParams.get("registered");
+  const oauthErrorParam = searchParams.get("error");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [formError, setFormError] = useState("");
+  const [oauthDismissed, setOauthDismissed] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  const error = formError || (!oauthDismissed ? formatOAuthError(oauthErrorParam) : "");
+
+  const setError = (message: string) => {
+    setFormError(message);
+    if (!message) setOauthDismissed(true);
+  };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -88,13 +112,7 @@ function LoginForm() {
           >
             {loading ? "Logging in..." : "Log in"}
           </button>
-          <button
-            type="button"
-            onClick={() => authClient.signIn.social({ provider: "google", callbackURL: "/dashboard" })}
-            className="inline-flex h-11 w-full items-center justify-center rounded-full border border-border bg-background px-6 text-sm font-medium text-foreground hover:bg-secondary"
-          >
-            Continue with Google
-          </button>
+          <GoogleSignInButton onError={setError} />
         </form>
 
         <p className="mt-6 text-sm text-muted-foreground">

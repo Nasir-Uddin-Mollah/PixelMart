@@ -15,6 +15,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
+import { API_BASE } from "@/lib/api";
 
 type Role = "buyer" | "seller" | "admin";
 
@@ -71,7 +72,7 @@ export default function DashboardPage() {
   const [status, setStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [error, setError] = useState("");
 
-  const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
+  const apiBase = API_BASE;
 
   useEffect(() => {
     let cancelled = false;
@@ -343,8 +344,8 @@ export default function DashboardPage() {
                     <>
                       <ActionCard
                         title="Review seller applications"
-                        description="Admin approval flow will be added next so buyers can become sellers safely."
-                        href="/dashboard"
+                        description="Approve or reject pending buyer applications to become sellers."
+                        href="/dashboard/seller-applications"
                       />
                       <ActionCard
                         title="Manage categories"

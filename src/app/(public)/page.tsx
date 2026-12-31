@@ -61,7 +61,7 @@ const featuredProducts = [
     oldPrice: "$49",
     rating: "4.9",
     sales: "1.2k sales",
-    tone: "from-[#f0dcc8] to-[#f7efe4]",
+    tone: "from-[#f0dcc8] to-[#f7efe4] dark:from-[#3a2f24] dark:to-[#2a2520]",
   },
   {
     title: "Portfolio Website Template",
@@ -70,7 +70,7 @@ const featuredProducts = [
     oldPrice: "$35",
     rating: "4.8",
     sales: "860 sales",
-    tone: "from-[#dce8e2] to-[#f2f6f2]",
+    tone: "from-[#dce8e2] to-[#f2f6f2] dark:from-[#24302b] dark:to-[#202624]",
   },
   {
     title: "E-commerce Icon Pack",
@@ -79,7 +79,7 @@ const featuredProducts = [
     oldPrice: "$24",
     rating: "4.9",
     sales: "2.1k sales",
-    tone: "from-[#ece2d5] to-[#faf6f0]",
+    tone: "from-[#ece2d5] to-[#faf6f0] dark:from-[#332d24] dark:to-[#272320]",
   },
   {
     title: "Next.js Starter Boilerplate",
@@ -88,7 +88,7 @@ const featuredProducts = [
     oldPrice: "$59",
     rating: "4.7",
     sales: "540 sales",
-    tone: "from-[#e3e7ea] to-[#f5f6f7]",
+    tone: "from-[#e3e7ea] to-[#f5f6f7] dark:from-[#252a2e] dark:to-[#1f2326]",
   },
 ];
 
@@ -192,20 +192,20 @@ export default function HomePage() {
           </div>
 
           <div className="relative">
-            <div className="rounded-[2rem] border border-border bg-background/80 p-4 shadow-[0_20px_80px_rgba(63,45,24,0.08)] backdrop-blur">
-              <div className="rounded-[1.5rem] bg-[linear-gradient(135deg,#efe4d2_0%,#f8f4ee_45%,#e8efe9_100%)] p-6 sm:p-8">
-                <div className="flex items-center justify-between">
+            <div className="rounded-[2rem] border border-border bg-background/80 p-4 shadow-[0_20px_80px_rgba(63,45,24,0.08)] backdrop-blur dark:bg-card/80 dark:shadow-[0_20px_80px_rgba(0,0,0,0.28)]">
+              <div className="rounded-[1.5rem] bg-[linear-gradient(135deg,#efe4d2_0%,#f8f4ee_45%,#e8efe9_100%)] p-6 sm:p-8 dark:bg-[linear-gradient(135deg,#2b2722_0%,#211f1c_45%,#1f2623_100%)]">
+                <div className="flex items-center justify-between gap-4">
                   <div>
                     <p className="text-sm font-medium text-muted-foreground">Featured collection</p>
                     <p className="mt-2 font-heading text-2xl font-semibold text-foreground">Design smarter, ship faster</p>
                   </div>
-                  <div className="rounded-full bg-background px-3 py-1 text-xs font-semibold text-primary shadow-sm">
+                  <div className="rounded-full bg-background/90 px-3 py-1 text-xs font-semibold text-primary shadow-sm dark:bg-background/70">
                     500+ assets
                   </div>
                 </div>
                 <div className="mt-8 grid gap-4 sm:grid-cols-2">
                   {featuredProducts.slice(0, 2).map((product) => (
-                    <div key={product.title} className="rounded-3xl border border-white/70 bg-background/80 p-4 shadow-sm">
+                    <div key={product.title} className="rounded-3xl border border-white/70 bg-background/80 p-4 shadow-sm dark:border-white/10 dark:bg-background/40">
                       <div className={`aspect-[4/3] rounded-2xl bg-gradient-to-br ${product.tone}`} />
                       <p className="mt-4 text-xs font-medium tracking-wide text-primary uppercase">{product.category}</p>
                       <p className="mt-1 text-sm font-semibold text-foreground">{product.title}</p>

@@ -35,7 +35,7 @@ export default function LoginPage() {
         </p>
       </div>
 
-      <div className="hidden bg-[linear-gradient(135deg,#efe4d2_0%,#f8f4ee_45%,#dfe9e3_100%)] p-10 lg:flex lg:flex-col lg:justify-end">
+      <div className="hidden bg-[linear-gradient(135deg,#efe4d2_0%,#f8f4ee_45%,#dfe9e3_100%)] dark:bg-[linear-gradient(135deg,#2a2520_0%,#201f1d_45%,#1d2522_100%)] p-10 lg:flex lg:flex-col lg:justify-end">
         <p className="max-w-sm font-heading text-3xl font-semibold leading-tight text-foreground">
           Discover quality digital products from creators you can trust.
         </p>

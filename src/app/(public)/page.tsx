@@ -167,7 +167,7 @@ const reasons = [
 export default function HomePage() {
   return (
     <div className="overflow-x-hidden">
-      <section className="relative border-b border-border/70 bg-[linear-gradient(180deg,#fbf7f0_0%,#f6f1e8_100%)]">
+      <section className="relative border-b border-border/70 bg-[linear-gradient(180deg,#fbf7f0_0%,#f6f1e8_100%)] dark:bg-[linear-gradient(180deg,#1f1d1a_0%,#181714_100%)]">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(217,145,84,0.18),transparent_35%),radial-gradient(circle_at_left,rgba(91,140,120,0.12),transparent_30%)]" />
         <div className="relative mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:px-8 lg:py-24">
           <div>
@@ -251,7 +251,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="border-y border-border/70 bg-[#faf8f3]">
+      <section className="border-y border-border/70 bg-[#faf8f3] dark:bg-card/30">
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
@@ -367,7 +367,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="border-y border-border/70 bg-[#faf8f3]">
+      <section className="border-y border-border/70 bg-[#faf8f3] dark:bg-card/30">
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
           <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-end">
             <div>

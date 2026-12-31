@@ -22,7 +22,7 @@ const companyLinks = [
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-border bg-[#f6f1e8]">
+    <footer className="border-t border-border bg-[#f6f1e8] dark:bg-card/40">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.2fr_0.7fr_0.7fr_0.9fr] lg:px-8">
         <div>
           <Link href="/" className="inline-flex items-center gap-2.5">

@@ -43,7 +43,7 @@ export default function RegisterPage() {
         </p>
       </div>
 
-      <div className="hidden bg-[linear-gradient(135deg,#dfe9e3_0%,#f8f4ee_45%,#efe4d2_100%)] p-10 lg:flex lg:flex-col lg:justify-end">
+      <div className="hidden bg-[linear-gradient(135deg,#dfe9e3_0%,#f8f4ee_45%,#efe4d2_100%)] dark:bg-[linear-gradient(135deg,#1d2522_0%,#201f1d_45%,#2a2520_100%)] p-10 lg:flex lg:flex-col lg:justify-end">
         <p className="max-w-sm font-heading text-3xl font-semibold leading-tight text-foreground">
           Start as a buyer. Grow into a seller when you’re ready.
         </p>

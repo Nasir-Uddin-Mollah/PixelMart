@@ -13,7 +13,7 @@ export function PageShell({
 }: PageShellProps) {
   return (
     <div>
-      <section className="border-b border-border/70 bg-[linear-gradient(180deg,#fbf7f0_0%,#f6f1e8_100%)]">
+      <section className="border-b border-border/70 bg-[linear-gradient(180deg,#fbf7f0_0%,#f6f1e8_100%)] dark:bg-[linear-gradient(180deg,#1f1d1a_0%,#181714_100%)]">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-18">
           {eyebrow ? (
             <p className="text-sm font-semibold tracking-[0.16em] text-primary uppercase">

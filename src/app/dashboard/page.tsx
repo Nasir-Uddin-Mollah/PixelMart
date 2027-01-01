@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
+  FolderTree,
   LayoutDashboard,
   LogOut,
   Package,
@@ -56,6 +57,7 @@ const navByRole: Record<Role, NavItem[]> = {
     { label: "Overview", description: "Platform health and key actions.", icon: LayoutDashboard, href: "/dashboard" },
     { label: "Users", description: "Manage roles and block or unblock accounts.", icon: Users, href: "/dashboard/users" },
     { label: "Seller Applications", description: "Review pending seller requests.", icon: Store, href: "/dashboard/seller-applications" },
+    { label: "Categories", description: "Create and manage product categories.", icon: FolderTree, href: "/dashboard/categories" },
     { label: "Products", description: "Moderate marketplace listings.", icon: Package, href: "/dashboard/products" },
     { label: "Orders & Revenue", description: "Track platform orders and revenue.", icon: Wallet, href: "/dashboard/admin-orders" },
     { label: "Profile", description: "Manage your account details.", icon: User, href: "/dashboard/profile" },
@@ -387,6 +389,11 @@ export default function DashboardPage() {
                         title="Review seller applications"
                         description="Approve or reject pending buyer applications to become sellers."
                         href="/dashboard/seller-applications"
+                      />
+                      <ActionCard
+                        title="Manage categories"
+                        description="Create and activate/deactivate product categories for the marketplace."
+                        href="/dashboard/categories"
                       />
                       <ActionCard
                         title="Manage products"

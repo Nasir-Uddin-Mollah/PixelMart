@@ -8,6 +8,7 @@ import {
   getEffectivePrice,
   type Product,
 } from "@/lib/products";
+import { Star } from "lucide-react";
 
 export function ProductCard({ product }: { product: Product }) {
   const [imgError, setImgError] = useState(false);
@@ -58,6 +59,18 @@ export function ProductCard({ product }: { product: Product }) {
         <p className="mt-2 line-clamp-2 text-sm leading-6 text-muted-foreground">
           {product.description}
         </p>
+
+        <div className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
+          <Star className={`size-3.5 ${product.ratingCount ? "fill-amber-400 text-amber-400" : "text-muted-foreground/50"}`} />
+          {product.ratingCount ? (
+            <span>
+              <span className="font-medium text-foreground">{Number(product.ratingAvg || 0).toFixed(1)}</span>
+              {" "}({product.ratingCount})
+            </span>
+          ) : (
+            <span>No reviews yet</span>
+          )}
+        </div>
 
         <div className="mt-5 flex items-end justify-between border-t border-border/70 pt-4">
           <div>

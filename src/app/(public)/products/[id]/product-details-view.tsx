@@ -10,12 +10,14 @@ import {
   Package,
   ShoppingBag,
   ShoppingCart,
+  Star,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { API_BASE } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import { addToCart, redirectToCheckout } from "@/lib/orders";
 import { formatPrice, getEffectivePrice, type Product } from "@/lib/products";
+import { ProductReviews } from "@/components/review/product-reviews";
 
 export function ProductDetailsView({ id }: { id: string }) {
   const router = useRouter();
@@ -193,6 +195,8 @@ export function ProductDetailsView({ id }: { id: string }) {
               </div>
             ) : null}
           </div>
+
+          <ProductReviews productId={product._id} />
         </div>
 
         <div className="space-y-5">
@@ -209,6 +213,18 @@ export function ProductDetailsView({ id }: { id: string }) {
             <h1 className="mt-4 font-heading text-3xl font-semibold leading-tight text-foreground sm:text-4xl">
               {product.title}
             </h1>
+
+            <div className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
+              <Star className={`size-4 ${product.ratingCount ? "fill-amber-400 text-amber-400" : "text-muted-foreground/40"}`} />
+              {product.ratingCount ? (
+                <span>
+                  <span className="font-medium text-foreground">{Number(product.ratingAvg || 0).toFixed(1)}</span>
+                  {" "}({product.ratingCount} review{product.ratingCount === 1 ? "" : "s"})
+                </span>
+              ) : (
+                <span>No reviews yet</span>
+              )}
+            </div>
 
             <div className="mt-6 flex items-center gap-3 rounded-2xl bg-secondary/50 p-4">
               <div className="flex size-11 items-center justify-center rounded-full bg-primary/15 font-heading text-lg font-semibold text-primary">

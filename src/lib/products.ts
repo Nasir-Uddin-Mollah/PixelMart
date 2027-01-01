@@ -15,6 +15,8 @@ export type Product = {
   fileUrl?: string;
   status: ProductStatus;
   salesCount: number;
+  ratingAvg?: number;
+  ratingCount?: number;
   createdAt: string;
   updatedAt: string;
   category?: { id: string; name: string; slug: string } | null;

@@ -10,6 +10,7 @@ import {
   Package,
   ShoppingBag,
   Store,
+  Users,
   Wallet,
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
@@ -50,6 +51,7 @@ const navByRole: Record<Role, NavItem[]> = {
   ],
   admin: [
     { label: "Overview", description: "Platform health and key actions.", icon: LayoutDashboard, href: "/dashboard" },
+    { label: "Users", description: "Manage roles and block or unblock accounts.", icon: Users, href: "/dashboard/users" },
     { label: "Seller Applications", description: "Review pending seller requests.", icon: Store, href: "/dashboard/seller-applications" },
     { label: "Products", description: "Moderate marketplace listings.", icon: Package, href: "/dashboard/products" },
     { label: "Orders & Revenue", description: "Track platform orders and revenue.", icon: Wallet, href: "/dashboard/admin-orders" },
@@ -367,6 +369,11 @@ export default function DashboardPage() {
 
                   {role === "admin" ? (
                     <>
+                      <ActionCard
+                        title="Manage users"
+                        description="View all users, change roles, and block or unblock accounts."
+                        href="/dashboard/users"
+                      />
                       <ActionCard
                         title="Orders & revenue"
                         description="View all platform orders, payment statuses, and Stripe-verified revenue."

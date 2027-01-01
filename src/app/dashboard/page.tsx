@@ -10,6 +10,7 @@ import {
   Package,
   ShoppingBag,
   Store,
+  User,
   Users,
   Wallet,
 } from "lucide-react";
@@ -42,12 +43,14 @@ const navByRole: Record<Role, NavItem[]> = {
     { label: "My Orders", description: "Track purchases and payment status.", icon: ShoppingBag, href: "/dashboard/orders" },
     { label: "Downloads", description: "Access purchased digital files.", icon: Package, href: "/dashboard/downloads" },
     { label: "My Cart", description: "Review items and pay with Stripe.", icon: ShoppingBag, href: "/cart" },
+    { label: "Profile", description: "Manage your account details.", icon: User, href: "/dashboard/profile" },
   ],
   seller: [
     { label: "Overview", description: "Store performance at a glance.", icon: LayoutDashboard, href: "/dashboard" },
     { label: "My Products", description: "Create and manage your listings.", icon: Package, href: "/dashboard/products" },
     { label: "Orders", description: "See orders for your products.", icon: ShoppingBag, href: "/dashboard/sales" },
     { label: "Earnings", description: "Track revenue and paid orders.", icon: Wallet, href: "/dashboard/earnings" },
+    { label: "Profile", description: "Manage your account details.", icon: User, href: "/dashboard/profile" },
   ],
   admin: [
     { label: "Overview", description: "Platform health and key actions.", icon: LayoutDashboard, href: "/dashboard" },
@@ -55,6 +58,7 @@ const navByRole: Record<Role, NavItem[]> = {
     { label: "Seller Applications", description: "Review pending seller requests.", icon: Store, href: "/dashboard/seller-applications" },
     { label: "Products", description: "Moderate marketplace listings.", icon: Package, href: "/dashboard/products" },
     { label: "Orders & Revenue", description: "Track platform orders and revenue.", icon: Wallet, href: "/dashboard/admin-orders" },
+    { label: "Profile", description: "Manage your account details.", icon: User, href: "/dashboard/profile" },
   ],
 };
 
@@ -391,6 +395,12 @@ export default function DashboardPage() {
                       />
                     </>
                   ) : null}
+
+                  <ActionCard
+                    title="Profile settings"
+                    description="Update your name and profile photo for your PixelMart account."
+                    href="/dashboard/profile"
+                  />
                 </div>
               </div>
             </section>

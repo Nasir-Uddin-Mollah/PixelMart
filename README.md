@@ -165,6 +165,3 @@ npm run start    # Start production build
 npm run lint     # Run ESLint
 ```
 
-## License
-
-This project was created for educational/assignment purposes.
